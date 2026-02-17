@@ -56,14 +56,6 @@ jobs:
             --json-report-file=visible_results.json \
             -v --tb=short
 
-      - name: Run Hidden Tests
-        if: always()
-        run: |
-          pytest tests/hidden/ \
-            --json-report \
-            --json-report-file=hidden_results.json \
-            -v --tb=short
-
       - name: Calculate Score
         if: always()
         run: |
@@ -79,29 +71,16 @@ jobs:
                   return 0, 0
 
           visible_passed, visible_total = load_results("visible_results.json")
-          hidden_passed, hidden_total = load_results("hidden_results.json")
 
-          visible_score = (visible_passed / visible_total * 40) if visible_total > 0 else 0
-          hidden_score = (hidden_passed / hidden_total * 30) if hidden_total > 0 else 0
-          total_score = visible_score + hidden_score
+          score = (visible_passed / visible_total * 40) if visible_total > 0 else 0
 
           lines = []
-          lines.append("## Coding Assignment 2: Test Results")
+          lines.append("## Coding Assignment 2: Geochemical Analysis - Test Results")
           lines.append("")
-          lines.append(f"**Total Score: {total_score:.1f} / 70**")
+          lines.append(f"**Visible Test Score: {score:.1f}/40**")
+          lines.append(f"Passed: {visible_passed}/{visible_total}")
           lines.append("")
-          lines.append("| Component | Passed | Total | Weight | Score |")
-          lines.append("|-----------|--------|-------|--------|-------|")
-          lines.append(f"| Visible Tests | {visible_passed} | {visible_total} | 40% | {visible_score:.1f} |")
-          lines.append(f"| Hidden Tests | {hidden_passed} | {hidden_total} | 30% | {hidden_score:.1f} |")
-          lines.append("")
-
-          if total_score >= 65:
-              lines.append("Excellent work!")
-          elif total_score >= 50:
-              lines.append("Good progress - review the failed tests.")
-          else:
-              lines.append("Review the test output and check your code.")
+          lines.append("*Hidden tests (30 points) will be graded separately after the deadline.*")
 
           report = "\n".join(lines)
           print(report)
@@ -119,4 +98,3 @@ jobs:
           name: test-results
           path: |
             visible_results.json
-            hidden_results.json
